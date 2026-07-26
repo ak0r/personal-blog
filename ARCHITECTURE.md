@@ -5,7 +5,7 @@ Three repositories, split by how often each one actually changes:
 | Repo | Owns | Change cadence |
 |---|---|---|
 | **astrordinary** (template) | Astro app: components, layouts, styles, `astro.config.mjs`, `src/content.config.ts` (schema) | monthly fixes, yearly full replacement |
-| **personal-blog-content** (content) | Markdown, images, media, `site/config.yaml` | near-daily |
+| **personal-blog-content** (content) | Markdown, images, media, `site/config.md` | near-daily |
 | **personal-blog** (this repo) | Sync scripts, GitHub workflows, Cloudflare deploy | rarely |
 
 Primary design goal: **replace the template without migrating content.**
@@ -74,7 +74,7 @@ latest commit on content's tracked branch — no file copying at all.
 After sync, `template/src/content` is a symlink to `../../content`
 (created by the template sync scripts). Both template sync scripts fail
 loudly (non-zero exit) if the symlink wasn't created or resolves to a
-missing `site/config.yaml`, instead of silently producing an empty build.
+missing `site/config.md`, instead of silently producing an empty build.
 
 ## Deployment flow
 
@@ -178,7 +178,7 @@ trigger — see "Risks being monitored" below.
 
 1. Check the sync step's output — the template sync scripts now fail
    loudly if `template/src/content` isn't a valid symlink or
-   `site/config.yaml` is missing through it.
+   `site/config.md` is missing through it.
 2. If sync succeeded but content still looks wrong, check the submodule
    pointer — `git submodule status content` shows what commit it's
    pinned to. Locally, a bad `$BLOG_VAULT` path fails
