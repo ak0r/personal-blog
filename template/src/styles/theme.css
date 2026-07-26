@@ -75,11 +75,57 @@
   /* image presentation */
   --thumbnail-ratio: 4 / 5;
 
-  --callout-note-color-light: var(--sky); 
-  --callout-tip-color-light: var(--cactus); 
-  --callout-warning-color-light: var(--clay); 
-  --callout-danger-color-light: var(--fig); 
+  --callout-note-color-light: var(--sky);
+  --callout-tip-color-light: var(--cactus);
+  --callout-warning-color-light: var(--clay);
+  --callout-danger-color-light: var(--fig);
   --callout-success-color-light: var(--olive);
+
+  /* ─────────────────────────────────────────────────────────────
+   * Pagefind Component UI — bridge its own --pf-* tokens to ours.
+   * This file loads after pagefind-component-ui.css (see BaseLayout.astro's
+   * <link> order), so a plain :root rule here already wins the cascade —
+   * no need to fight the component's internal specificity-boosted CSS
+   * with utility classes inside its custom result template. One mapping
+   * covers both themes since these already change under [data-theme="dark"].
+   * ──────────────────────────────────────────────────────────── */
+
+  --pf-text: var(--foreground);
+  --pf-text-secondary: var(--muted-foreground);
+  --pf-text-muted: var(--muted-foreground);
+  --pf-background: var(--card);
+  --pf-border: var(--border);
+  --pf-border-focus: var(--primary);
+  --pf-hover: var(--muted);
+  --pf-mark: var(--primary);
+  --pf-outline-focus: var(--primary);
+  --pf-skeleton: var(--muted);
+  --pf-skeleton-shine: var(--accent);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background:            var(--base-950);
+  --foreground:            var(--base-50);
+
+  --card:                  var(--base-900);
+  --card-foreground:       var(--base-300);
+
+  --muted:                 var(--base-800);
+  --muted-foreground:      var(--base-400);
+
+  --accent:                var(--base-700);
+  --accent-foreground:     var(--base-100);
+
+  --border:                var(--base-700);
+
+  --photo-background: var(--base-900);
+  --photo-border: color-mix(in oklch, var(--base-700) 45%, transparent);
+  --thumbnail-background: var(--base-900);
+  --thumbnail-border: color-mix(in oklch, var(--base-700) 40%, transparent);
+
+  --activity-empty: color-mix(in oklch, var(--base-700) 45%, transparent);
 }
 
 /* ───────────────────────────────────────────────────────────────

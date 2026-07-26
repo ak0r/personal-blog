@@ -33,6 +33,18 @@ export function formatMonthYear(date: Date): string {
 }
 
 /**
+ * "May 20" — month before day. Deliberately en-US, not the site's usual
+ * en-IN: en-IN renders month+day as "20 May" (day-first), which doesn't
+ * match the month-first compact list format this is for.
+ */
+export function formatShortDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day:   '2-digit',
+  })
+}
+
+/**
  * Convert a string into a URL-safe slug.
  *
  * Example:

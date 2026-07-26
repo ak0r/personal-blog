@@ -38,8 +38,8 @@ if [[ ! -L "$TEMPLATE_DEST/src/content" ]]; then
   exit 1
 fi
 
-if [[ ! -e "$TEMPLATE_DEST/src/content/site/config.yaml" ]]; then
-  echo "✗ content symlink is broken, or content repo is missing site/config.yaml — check that '$TEMPLATE_DEST/src/content' resolves to a real content checkout" >&2
+if [[ ! -e "$TEMPLATE_DEST/src/content/site/config.md" ]]; then
+  echo "✗ content symlink is broken, or content repo is missing site/config.md — check that '$TEMPLATE_DEST/src/content' resolves to a real content checkout" >&2
   exit 1
 fi
 

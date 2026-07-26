@@ -12,5 +12,26 @@ const siteConfig = await getConfig();
       {siteConfig.navigation?.map((item) => (
         <a href={item.url} class="nav-link">{item.title}</a>
       ))}
+      <button
+        type="button"
+        data-command-center-trigger
+        aria-haspopup="dialog"
+        aria-controls="command-center"
+        class="nav-link flex items-center gap-1.5"
+      >
+        <span class="rounded border border-border bg-muted px-1.5 py-1 font-mono text-xs">⌘ K</span>
+      </button>
     </nav>
 </header>
+
+<script>
+  function updateShortcutHint() {
+    const hint = document.querySelector('[data-command-center-trigger] kbd');
+    if (!hint) return;
+    const isMac = navigator.platform.toLowerCase().includes('mac');
+    hint.textContent = isMac ? '⌘K' : 'Ctrl K';
+  }
+
+  document.addEventListener('DOMContentLoaded', updateShortcutHint);
+  document.addEventListener('astro:page-load', updateShortcutHint);
+</script>
