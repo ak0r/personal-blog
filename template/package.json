@@ -19,6 +19,7 @@
     "@fontsource/dm-mono": "^5.2.5",
     "@fontsource/inter": "^5.2.5",
     "@resvg/resvg-js": "^2.6.2",
+    "@tabler/icons-astro": "^3.45.0",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.1.1",
     "glightbox": "^3.3.1",

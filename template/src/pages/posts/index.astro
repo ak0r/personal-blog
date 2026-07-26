@@ -5,24 +5,21 @@ import BackLink from "@/components/BackLink.astro";
 import Section from "@/components/Section.astro";
 import Feed from "@/components/Feed.astro";
 import { getAllPosts } from "@/utils/content";
+import { IconRss } from "@tabler/icons-astro";
 
 const allPosts = await getAllPosts();
 
 ---
 <BaseLayout>
   <div class="page-width">
-    <BackLink href="/" label="Home" />
+    <BackLink href="/">Home</BackLink>
 
     <PageHeader
       title="Writings"
       lede="Posts on engineering, travel, and the things I'm building."
     >
       <a href="/rss.xml" slot="actions" aria-label="RSS feed" class="text-muted-foreground transition-colors duration-200 hover:text-foreground">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 11a9 9 0 0 1 9 9" />
-          <path d="M4 4a16 16 0 0 1 16 16" />
-          <circle cx="5" cy="19" r="1" />
-        </svg>
+        <IconRss size={20} />
       </a>
     </PageHeader>
     <Section>
