@@ -16,8 +16,8 @@ const groups = compact ? getPostsGroupedByYear(entries) : null;
 {groups ? (
   <div class="space-y-6">
     {groups.map(([year, posts]) => (
-      <div>
-        <p class="mb-1 font-serif text-lg font-semibold">{year}</p>
+      <div class="flex flex-col gap-2">
+        <p class="mb-1 font-mono text-sm tabular-nums text-muted-foreground">{year}</p>
         <div>
           {posts.map((entry) => (
             <FeedItem entry={entry} compact />

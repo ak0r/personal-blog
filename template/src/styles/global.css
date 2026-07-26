@@ -21,7 +21,7 @@
 }
 
 @utility nav-link {
-  @apply text-muted-foreground transition-colors duration-200 hover:text-foreground;
+  @apply inline-flex items-center gap-2 text-muted-foreground transition-colors duration-200 hover:text-foreground;
 }
 
 @utility title-link {

@@ -1,7 +1,6 @@
 ---
 import { getConfig } from "@/utils/config";
-import { getAssetPath } from "@/utils/url";
-
+import { IconCommand } from "@tabler/icons-astro";
 const siteConfig = await getConfig();
 ---
 <header class="page-width flex items-center justify-between py-8 sm:py-10 flex-wrap">
@@ -19,7 +18,9 @@ const siteConfig = await getConfig();
         aria-controls="command-center"
         class="nav-link flex items-center gap-1.5"
       >
-        <span class="rounded border border-border bg-muted px-1.5 py-1 font-mono text-xs">⌘ K</span>
+        <span class="flex items-center rounded border border-border bg-muted px-1.5 py-1 font-mono text-sm cursor-pointer">
+          <IconCommand size={16} />K
+        </span>
       </button>
     </nav>
 </header>

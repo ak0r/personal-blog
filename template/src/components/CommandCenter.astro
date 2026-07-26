@@ -17,15 +17,27 @@
  */
 import { getBrowseDimensions } from "@/utils/browse";
 import { getAssetPath } from "@/utils/url";
+import { getConfig } from "@/utils/config";
+import { IconSun, IconMoon, IconChevronRight } from "@tabler/icons-astro";
 
+const siteConfig = await getConfig();
 const dimensions = await getBrowseDimensions();
 const pagefindBundlePath = getAssetPath("pagefind/");
+
+// Same row style everywhere in the command center — compact, no card/hover
+// background, just the site's own nav-link color treatment. `nav-link` is
+// inline-flex (fine for header/footer nav); these rows need the full row
+// width for the trailing glyph to land on the right, hence the explicit
+// flex/w-full alongside it. `group` so the chevron can reveal on hover
+// (and on keyboard-active) without showing for every row all the time.
+const itemClass = "group nav-link flex w-full items-center justify-between gap-3 px-5 py-1 text-sm data-[active]:text-foreground";
+const chevronClass = "opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-data-[active]:opacity-100";
 
 // Pagefind's {{ }} template syntax would otherwise be parsed as Astro
 // expressions if written directly in markup — kept as a plain string and
 // injected via set:html so it reaches the browser untouched.
 const resultTemplate = `<li>
-  <a href="{{ url }}" data-command-center-item class="flex items-center justify-between gap-3 rounded px-3 py-2.5 text-sm hover:bg-muted">
+  <a href="{{ url }}" data-command-center-item class="${itemClass}">
     <span>{{ meta.title }}</span>
     <span class="shrink-0 rounded-full bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">{{ meta.type }}</span>
   </a>
@@ -38,25 +50,32 @@ const resultTemplate = `<li>
   class="fixed inset-0 z-50 m-0 hidden h-full max-h-none w-full max-w-none items-start justify-center border-0 bg-transparent p-4 open:flex backdrop:bg-background/80"
 >
   <div class="mt-[10vh] w-full max-w-lg overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-lg">
-    <div class="flex items-center gap-3 border-b border-border px-4 py-3">
+    <div class="flex items-center gap-3 border-b border-border px-4 py-2.5">
       <pagefind-config bundle-path={pagefindBundlePath}></pagefind-config>
-      <pagefind-input class="flex-1" placeholder="Search…" autofocus></pagefind-input>
-      <kbd class="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">⌘K</kbd>
+      <pagefind-input class="flex-1" placeholder="Search articles, notes..." autofocus></pagefind-input>
     </div>
 
-    <div data-command-center-body class="max-h-[60vh] overflow-y-auto p-3">
-      <div data-command-center-browse>
-        <p class="px-3 pb-2 pt-1 font-mono text-xs uppercase tracking-wide text-muted-foreground">Browse</p>
-        <ul class="space-y-0.5">
+    <div data-command-center-body class="max-h-[60vh] overflow-y-auto py-2">
+      <div data-command-center-static class="flex flex-col gap-4">
+        {siteConfig.navigation && siteConfig.navigation.length > 0 && (
+          <ul>
+            {siteConfig.navigation.map((item) => (
+              <li>
+                <a href={item.url} data-command-center-item class={itemClass}>
+                  <span>{item.title}</span>
+                  <IconChevronRight size={14} class={chevronClass} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <ul>
           {dimensions.map((dimension) => (
             <li>
-              <a
-                href={`/browse/${dimension.slug}/`}
-                data-command-center-item
-                class="flex items-center justify-between gap-3 rounded px-3 py-2.5 text-sm hover:bg-muted data-[active]:bg-muted"
-              >
+              <a href={`/browse/${dimension.slug}/`} data-command-center-item class={itemClass}>
                 <span>{dimension.title}</span>
-                <span aria-hidden="true" class="text-muted-foreground">→</span>
+                <IconChevronRight size={14} class={chevronClass} aria-hidden="true" />
               </a>
             </li>
           ))}
@@ -64,39 +83,35 @@ const resultTemplate = `<li>
       </div>
 
       <pagefind-results hidden>
-        <p class="px-3 pb-2 pt-1 font-mono text-xs uppercase tracking-wide text-muted-foreground">Search results</p>
+        <p class="px-5 pb-2 pt-1 font-mono text-xs uppercase tracking-wide text-muted-foreground">Search results</p>
         <script type="text/pagefind-template" set:html={resultTemplate}></script>
       </pagefind-results>
     </div>
 
-    <div class="flex items-center gap-1 border-t border-border px-2 py-1.5">
-      <button
-        type="button"
-        data-theme-toggle
-        aria-label="Toggle dark mode"
-        class="rounded p-1.5 text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
-      >
-        <svg data-icon="sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-        <svg data-icon="moon" hidden xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
-        </svg>
-      </button>
-    </div>
+    <button
+      type="button"
+      data-theme-toggle
+      aria-label="Toggle dark mode"
+      class={`${itemClass} border-t border-border`}
+    >
+      <span class="flex items-center gap-2">
+        <IconSun size={16} data-icon="sun" />
+        <IconMoon size={16} data-icon="moon" class="hidden" />
+        Theme
+      </span>
+    </button>
 
-    <footer class="flex items-center justify-end gap-4 border-t border-border px-4 py-2 text-xs text-muted-foreground">
+    <footer class="flex items-center justify-end gap-4 border-t border-border px-4 py-1.5 text-xs text-muted-foreground">
       <span class="flex items-center gap-1.5">
-        <kbd class="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">↑↓</kbd>
+        <kbd class="font-mono">↑↓</kbd>
         Navigate
       </span>
       <span class="flex items-center gap-1.5">
-        <kbd class="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">↵</kbd>
+        <kbd class="font-mono">↵</kbd>
         Open
       </span>
       <span class="flex items-center gap-1.5">
-        <kbd class="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">Esc</kbd>
+        <kbd class="font-mono">Esc</kbd>
         Close
       </span>
     </footer>
@@ -147,9 +162,9 @@ const resultTemplate = `<li>
     }
   }
 
-  // Browse list <-> Pagefind results: Pagefind's own components own their
-  // search/render/keyboard-nav internals — the only thing that's ours is
-  // deciding which of the two panels is visible, based on the query.
+  // Navigation + Browse <-> Pagefind results: Pagefind's own components own
+  // their search/render/keyboard-nav internals — the only thing that's
+  // ours is deciding which panel is visible, based on the query.
   function handleSearchInput(event: Event, dialog: HTMLDialogElement) {
     const target = event.target as HTMLElement;
     if (!target.closest('pagefind-input')) return;
@@ -157,21 +172,22 @@ const resultTemplate = `<li>
     const input = target as HTMLInputElement;
     const hasQuery = input.value.trim().length > 0;
 
-    const browse = dialog.querySelector('[data-command-center-browse]') as HTMLElement | null;
+    const staticPanel = dialog.querySelector('[data-command-center-static]') as HTMLElement | null;
     const results = dialog.querySelector('pagefind-results') as HTMLElement | null;
-    if (browse) browse.hidden = hasQuery;
+    if (staticPanel) staticPanel.hidden = hasQuery;
     if (results) results.hidden = !hasQuery;
   }
 
-  // Arrow-key/Enter navigation for the Browse list only — Pagefind's
-  // components handle this themselves within search results.
+  // Arrow-key/Enter navigation across Navigation + Browse (one combined
+  // list) — Pagefind's components handle this themselves within search
+  // results.
   function handleBrowseNav(event: KeyboardEvent, dialog: HTMLDialogElement) {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter') return;
 
-    const browse = dialog.querySelector('[data-command-center-browse]');
-    if (!browse || (browse as HTMLElement).hidden) return;
+    const staticPanel = dialog.querySelector('[data-command-center-static]');
+    if (!staticPanel || (staticPanel as HTMLElement).hidden) return;
 
-    const items = Array.from(browse.querySelectorAll<HTMLAnchorElement>('[data-command-center-item]'));
+    const items = Array.from(staticPanel.querySelectorAll<HTMLAnchorElement>('[data-command-center-item]'));
     if (items.length === 0) return;
 
     const currentIndex = items.findIndex((item) => item.hasAttribute('data-active'));
@@ -202,10 +218,13 @@ const resultTemplate = `<li>
   function syncThemeIcons() {
     const dialog = document.getElementById('command-center');
     const isDark = document.documentElement.dataset.theme === 'dark';
-    const sun = dialog?.querySelector<HTMLElement>('[data-icon="sun"]');
-    const moon = dialog?.querySelector<HTMLElement>('[data-icon="moon"]');
-    if (sun) sun.hidden = isDark;
-    if (moon) moon.hidden = !isDark;
+    // Tailwind's preflight sets `svg { display: block }` as author CSS,
+    // which beats the browser's own `[hidden] { display: none }` UA rule
+    // regardless of specificity — toggling the native `hidden` property
+    // silently does nothing on an <svg>. Toggle Tailwind's own `.hidden`
+    // class instead (same fix as the dialog's open/closed state earlier).
+    dialog?.querySelector('[data-icon="sun"]')?.classList.toggle('hidden', isDark);
+    dialog?.querySelector('[data-icon="moon"]')?.classList.toggle('hidden', !isDark);
   }
 
   function initCommandCenter() {

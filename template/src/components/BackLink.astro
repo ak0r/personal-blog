@@ -1,12 +1,24 @@
 ---
+import { IconArrowLeft } from "@tabler/icons-astro";
+
 interface Props {
   href: string;
-  label: string;
-  class?: string;
+  className?: string;
 }
 
-const { href, label, class: className } = Astro.props;
+const {
+  href,
+  className,
+} = Astro.props;
 ---
-<a href={href} class:list={["nav-link font-mono text-sm text-muted-foreground", className]}>
-  ← {label}
+
+<a
+  href={href}
+  class:list={[
+    "nav-link font-mono text-sm text-muted-foreground",
+    className,
+  ]}
+>
+  <IconArrowLeft size={14} />
+  <slot />
 </a>

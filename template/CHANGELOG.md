@@ -7,17 +7,36 @@ instead.
 
 ## [Unreleased]
 
-- Added `BackLink` (`src/components/BackLink.astro`) — a small, generic
-  "back" link (explicit `href`/`label` props, no client JS), extracted
-  from the browse pages' hand-written back link. Now used on every page
-  except the homepage: `/about`/`/now`/`/colophon`/`/intro` and
-  `/posts`/`/notes`/`/browse`/`/social` back to Home, post/note detail
-  pages back to their listing (`/posts`/`/notes`), browse dimension/value
-  pages back to their parent level (unchanged from before), and `/404`
-  back to Home.
+- Adopted `@tabler/icons-astro` site-wide, replacing the hand-drawn inline
+  SVGs in `BackLink`, `Header`'s `⌘K` hint, `Section`'s CTA chevron, and
+  Command Center's theme icons. `nav-link` (`global.css`) now bakes in
+  `inline-flex items-center gap-2` so icon+label rows using it don't need
+  to repeat that layout. `BackLink` takes its label via a slot/children
+  now instead of a `label` prop (e.g. `<BackLink href="/notes">Notes</BackLink>`).
+- Fixed Command Center's theme toggle: the sun/moon icons never actually
+  switched. Root cause: Tailwind's preflight sets `svg { display: block }`
+  as author CSS, which beats the browser's own `[hidden] { display: none }`
+  UA rule regardless of specificity — the same root cause as the earlier
+  dialog-always-open bug. Toggling the `.hidden` *class* instead of the
+  native `hidden` property fixed it.
+- Command Center redesign: dropped the "Navigation"/"Browse" section
+  labels and the border between them in favor of one flat list with a
+  gap between the two groups; added a Navigation group driven by
+  `siteConfig.navigation` (previously only Browse was there); replaced
+  the always-visible `→` with a chevron that only reveals on hover or
+  keyboard-active; unboxed the `⌘K`/footer keycaps (plain text, no
+  border/background); the theme toggle is now a full-width action row
+  matching the list rows instead of a small isolated icon button; reduced
+  padding throughout.
 
 ## Prior history
 
+- Added `BackLink` (`src/components/BackLink.astro`) — a small, generic
+  "back" link, extracted from the browse pages' hand-written back link.
+  Used on every page except the homepage: `/about`/`/now`/`/colophon`/
+  `/intro` and `/posts`/`/notes`/`/browse`/`/social` back to Home,
+  post/note detail pages back to their listing, browse dimension/value
+  pages back to their parent level, and `/404` back to Home.
 - Added `/rss.xml` (`@astrojs/rss`) — a single feed combining posts and
   notes, sorted by published date. The RSS icon links on `/posts` and
   `/notes` were pointing at this path already; it just didn't exist
