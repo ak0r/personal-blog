@@ -1,0 +1,238 @@
+---
+/**
+ * Command Center.
+ *
+ * Phase 1 (dialog shell — open/close/focus/scroll/backdrop) is unchanged.
+ * This adds the body content: a Browse list (from siteConfig.browse.dimensions),
+ * Pagefind search (via Pagefind's own UI Components, already loaded in
+ * BaseLayout.astro — not a hand-rolled search integration), a dark-mode
+ * toggle, and a static keyboard-hint footer. (Tried Pagefind's own
+ * <pagefind-keyboard-hints> first — its render() clears its content
+ * whenever nothing in the pagefind ecosystem has focus, so it kept going
+ * blank; a static footer is the reliable fit for an always-visible hint bar.)
+ *
+ * Extension points still standing from Phase 1:
+ *   - "command-center:open"/"close"   custom events on #command-center.
+ *   - [data-command-center-trigger]   any element anywhere can open it.
+ */
+import { getBrowseDimensions } from "@/utils/browse";
+import { getAssetPath } from "@/utils/url";
+
+const dimensions = await getBrowseDimensions();
+const pagefindBundlePath = getAssetPath("pagefind/");
+
+// Pagefind's {{ }} template syntax would otherwise be parsed as Astro
+// expressions if written directly in markup — kept as a plain string and
+// injected via set:html so it reaches the browser untouched.
+const resultTemplate = `<li>
+  <a href="{{ url }}" data-command-center-item class="flex items-center justify-between gap-3 rounded px-3 py-2.5 text-sm hover:bg-muted">
+    <span>{{ meta.title }}</span>
+    <span class="shrink-0 rounded-full bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">{{ meta.type }}</span>
+  </a>
+</li>`;
+---
+
+<dialog
+  id="command-center"
+  aria-label="Command center"
+  class="fixed inset-0 z-50 m-0 hidden h-full max-h-none w-full max-w-none items-start justify-center border-0 bg-transparent p-4 open:flex backdrop:bg-background/80"
+>
+  <div class="mt-[10vh] w-full max-w-lg overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-lg">
+    <div class="flex items-center gap-3 border-b border-border px-4 py-3">
+      <pagefind-config bundle-path={pagefindBundlePath}></pagefind-config>
+      <pagefind-input class="flex-1" placeholder="Search…" autofocus></pagefind-input>
+      <kbd class="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">⌘K</kbd>
+    </div>
+
+    <div data-command-center-body class="max-h-[60vh] overflow-y-auto p-3">
+      <div data-command-center-browse>
+        <p class="px-3 pb-2 pt-1 font-mono text-xs uppercase tracking-wide text-muted-foreground">Browse</p>
+        <ul class="space-y-0.5">
+          {dimensions.map((dimension) => (
+            <li>
+              <a
+                href={`/browse/${dimension.slug}/`}
+                data-command-center-item
+                class="flex items-center justify-between gap-3 rounded px-3 py-2.5 text-sm hover:bg-muted data-[active]:bg-muted"
+              >
+                <span>{dimension.title}</span>
+                <span aria-hidden="true" class="text-muted-foreground">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <pagefind-results hidden>
+        <p class="px-3 pb-2 pt-1 font-mono text-xs uppercase tracking-wide text-muted-foreground">Search results</p>
+        <script type="text/pagefind-template" set:html={resultTemplate}></script>
+      </pagefind-results>
+    </div>
+
+    <div class="flex items-center gap-1 border-t border-border px-2 py-1.5">
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Toggle dark mode"
+        class="rounded p-1.5 text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
+      >
+        <svg data-icon="sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg data-icon="moon" hidden xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+        </svg>
+      </button>
+    </div>
+
+    <footer class="flex items-center justify-end gap-4 border-t border-border px-4 py-2 text-xs text-muted-foreground">
+      <span class="flex items-center gap-1.5">
+        <kbd class="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">↑↓</kbd>
+        Navigate
+      </span>
+      <span class="flex items-center gap-1.5">
+        <kbd class="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">↵</kbd>
+        Open
+      </span>
+      <span class="flex items-center gap-1.5">
+        <kbd class="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">Esc</kbd>
+        Close
+      </span>
+    </footer>
+  </div>
+</dialog>
+
+<script>
+  // Side-effect import: runs src/utils/theme.ts's module-level initTheme()
+  // (applies the theme, wires [data-theme-toggle] itself) and registers
+  // its astro:after-swap / system-preference-change listeners.
+  import '@/utils/theme';
+
+  let lastFocused: HTMLElement | null = null;
+
+  function openCommandCenter(dialog: HTMLDialogElement) {
+    if (dialog.open) return;
+    lastFocused = document.activeElement as HTMLElement | null;
+    dialog.showModal();
+    document.documentElement.classList.add('overflow-hidden');
+    dialog.dispatchEvent(new CustomEvent('command-center:open'));
+  }
+
+  // Single source of truth for cleanup — every close path (Esc, backdrop
+  // click, close button, shortcut toggle) ends up here via the native
+  // "close" event, so there's exactly one place that unlocks scroll and
+  // restores focus.
+  function handleClose(dialog: HTMLDialogElement) {
+    document.documentElement.classList.remove('overflow-hidden');
+    lastFocused?.focus();
+    lastFocused = null;
+    dialog.dispatchEvent(new CustomEvent('command-center:close'));
+  }
+
+  function handleBackdropClick(event: MouseEvent, dialog: HTMLDialogElement) {
+    // Clicks on ::backdrop bubble with the dialog element itself as the
+    // target; clicks on the inner panel don't, since it's a child element.
+    if (event.target === dialog) dialog.close();
+  }
+
+  function handleShortcut(event: KeyboardEvent, dialog: HTMLDialogElement) {
+    const isShortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+    if (!isShortcut) return;
+    event.preventDefault();
+    if (dialog.open) {
+      dialog.close();
+    } else {
+      openCommandCenter(dialog);
+    }
+  }
+
+  // Browse list <-> Pagefind results: Pagefind's own components own their
+  // search/render/keyboard-nav internals — the only thing that's ours is
+  // deciding which of the two panels is visible, based on the query.
+  function handleSearchInput(event: Event, dialog: HTMLDialogElement) {
+    const target = event.target as HTMLElement;
+    if (!target.closest('pagefind-input')) return;
+
+    const input = target as HTMLInputElement;
+    const hasQuery = input.value.trim().length > 0;
+
+    const browse = dialog.querySelector('[data-command-center-browse]') as HTMLElement | null;
+    const results = dialog.querySelector('pagefind-results') as HTMLElement | null;
+    if (browse) browse.hidden = hasQuery;
+    if (results) results.hidden = !hasQuery;
+  }
+
+  // Arrow-key/Enter navigation for the Browse list only — Pagefind's
+  // components handle this themselves within search results.
+  function handleBrowseNav(event: KeyboardEvent, dialog: HTMLDialogElement) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter') return;
+
+    const browse = dialog.querySelector('[data-command-center-browse]');
+    if (!browse || (browse as HTMLElement).hidden) return;
+
+    const items = Array.from(browse.querySelectorAll<HTMLAnchorElement>('[data-command-center-item]'));
+    if (items.length === 0) return;
+
+    const currentIndex = items.findIndex((item) => item.hasAttribute('data-active'));
+
+    if (event.key === 'Enter') {
+      const active = items[currentIndex] ?? items[0];
+      active?.click();
+      return;
+    }
+
+    event.preventDefault();
+    const nextIndex = event.key === 'ArrowDown'
+      ? Math.min(currentIndex + 1, items.length - 1)
+      : Math.max(currentIndex - 1, 0);
+
+    items.forEach((item, index) => {
+      item.toggleAttribute('data-active', index === nextIndex);
+    });
+    items[nextIndex]?.scrollIntoView({ block: 'nearest' });
+  }
+
+  // Theme state/persistence/system-preference-tracking/toggle-button
+  // wiring all live in src/utils/theme.ts (imported for its side effects —
+  // it wires [data-theme-toggle] itself). This only keeps the sun/moon
+  // icon in sync, reacting to the "themechange" event that module
+  // dispatches — decoupled, so this file doesn't need to know how
+  // theming works, just that it changed.
+  function syncThemeIcons() {
+    const dialog = document.getElementById('command-center');
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    const sun = dialog?.querySelector<HTMLElement>('[data-icon="sun"]');
+    const moon = dialog?.querySelector<HTMLElement>('[data-icon="moon"]');
+    if (sun) sun.hidden = isDark;
+    if (moon) moon.hidden = !isDark;
+  }
+
+  function initCommandCenter() {
+    const dialog = document.getElementById('command-center') as HTMLDialogElement | null;
+    if (!dialog || dialog.dataset.initialized) return;
+    dialog.dataset.initialized = 'true';
+
+    dialog.addEventListener('close', () => handleClose(dialog));
+    dialog.addEventListener('click', (event) => handleBackdropClick(event, dialog));
+    dialog.addEventListener('input', (event) => handleSearchInput(event, dialog));
+    dialog.addEventListener('keydown', (event) => handleBrowseNav(event, dialog));
+
+    syncThemeIcons();
+    window.addEventListener('themechange', syncThemeIcons);
+
+    document.addEventListener('keydown', (event) => handleShortcut(event, dialog));
+
+    // Delegated so any current or future [data-command-center-trigger]
+    // element opens the dialog without needing to be wired up here.
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest('[data-command-center-trigger]')) {
+        openCommandCenter(dialog);
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initCommandCenter);
+  document.addEventListener('astro:page-load', initCommandCenter);
+</script>

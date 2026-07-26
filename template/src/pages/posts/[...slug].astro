@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ContentHeader from "@/components/ContentHeader.astro";
+import BackLink from "@/components/BackLink.astro";
 import ImageWrapper from "@/components/ImageWrapper.astro";
 import PostGallery from "@/components/PostGallery.astro";
 import GalleryLightbox from "@/components/GalleryLightbox.astro";
@@ -49,6 +50,8 @@ const schema = {
 <BaseLayout title={title} description={description} type="article">
   <StructuredData schema={schema} slot="head" />
   <div class="page-width">
+    <BackLink href="/posts" label="Writings" />
+
     <ContentHeader title={title}>
       <Fragment slot="eyebrow">
         <div class="flex mb-2 gap-3 font-mono text-sm tabular-nums text-muted-foreground"> 
@@ -71,6 +74,7 @@ const schema = {
     <article class="py-6">
       <aside data-pagefind-body>
         <meta data-pagefind-meta="title[content]" content={title} />
+        <meta data-pagefind-meta="type[content]" content="Article" />
         <meta data-pagefind-sort="date[content]" content={published.toISOString()} />
         <meta data-pagefind-filter="collection[content]" content={post.collection} />
         <meta data-pagefind-filter="category[content]" content={category} />

@@ -1,16 +1,35 @@
 ---
 import type { Note } from "@/types";
 import NoteFeedItem from "@/components/NoteFeedItem.astro";
+import { getNotesGroupedByYear } from "@/utils/content";
 
 interface Props {
   entries: Note[];
+  /** Year-grouped, single-row items — see NoteFeedItem's compact layout. */
+  compact?: boolean;
 }
 
-const { entries } = Astro.props;
+const { entries, compact = false } = Astro.props;
+const groups = compact ? getNotesGroupedByYear(entries) : null;
 ---
 
-<div>
-  {entries.map((entry) => (
-    <NoteFeedItem {entry} />
-  ))}
-</div>
+{groups ? (
+  <div class="space-y-6">
+    {groups.map(([year, notes]) => (
+      <div>
+        <p class="mb-1 font-serif text-lg font-semibold">{year}</p>
+        <div>
+          {notes.map((entry) => (
+            <NoteFeedItem entry={entry} compact />
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+) : (
+  <div>
+    {entries.map((entry) => (
+      <NoteFeedItem {entry} />
+    ))}
+  </div>
+)}

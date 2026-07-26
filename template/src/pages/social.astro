@@ -1,0 +1,64 @@
+---
+/**
+ * /social — an editorial identity page, not a generic link list.
+ *
+ * Entirely data-driven from siteConfig.social (see CONTENT_CONTRACT.md) —
+ * nothing hardcoded here. Flat, alphabetical by name.
+ *
+ * The hero's hover/focus swap is src/scripts/social-hero.ts — this file
+ * only supplies each link's username server-side via a data attribute;
+ * the script never recomputes or duplicates that data client-side.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import BackLink from "@/components/BackLink.astro";
+import { getConfig } from "@/utils/config";
+import { slugify } from "@/utils/text";
+
+const siteConfig = await getConfig();
+
+const handle = siteConfig.author.handle ?? slugify(siteConfig.author.name);
+
+const links = [...(siteConfig.social ?? [])].sort((a, b) => a.name.localeCompare(b.name));
+
+const isExternalUrl = (url: string) => /^https?:\/\//i.test(url);
+---
+
+<BaseLayout
+  title="Social"
+  description={`Where to find ${siteConfig.title} elsewhere.`}
+>
+  <div class="page-width">
+    <BackLink href="/" label="Home" />
+
+    <div class="py-12 md:py-16">
+      <p class="font-mono text-sm text-muted-foreground">$ whoami</p>
+      <p class="font-mono text-3xl text-foreground md:text-4xl">
+        {handle}@<span data-hero-cursor class="hero-cursor" aria-hidden="true">_</span><span data-hero-username hidden></span>
+      </p>
+    </div>
+
+    <ul class="py-6">
+      {links.map((item) => (
+        <li>
+          <a
+            href={item.url}
+            data-social-link
+            data-username={item.username || item.name}
+            class="title-link block py-2"
+            target={isExternalUrl(item.url) ? "_blank" : undefined}
+            rel={isExternalUrl(item.url) ? "noopener noreferrer" : undefined}
+          >
+            <span class="font-serif text-lg">{item.name}</span>
+            {item.description && (
+              <span class="block text-sm text-muted-foreground">{item.description}</span>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
+
+<script>
+  import "@/scripts/social-hero";
+</script>

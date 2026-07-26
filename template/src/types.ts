@@ -6,12 +6,17 @@ export type Page = CollectionEntry<"pages">;
 
 export type SocialIcon =
   | "github"
+  | "codeberg"
   | "mastodon"
   | "twitter"
   | "rss"
   | "email"
   | "instagram"
-  | "youtube";
+  | "youtube"
+  | "medium"
+  | "flickr"
+  | "polarsteps"
+  | "linkedin";
 
 export interface NavItem {
   title: string;
@@ -19,8 +24,11 @@ export interface NavItem {
 }
 
 export interface SocialItem {
-  title: string;
+  name: string;
   url: string;
+  username?: string;
+  category: string;
+  description?: string;
   icon?: SocialIcon;
 }
 
@@ -67,6 +75,7 @@ export interface UserConfig {
   // author
   author: {
     name: string;
+    handle?: string;
     bio?: string;
     url?: string;
     avatar?: string;

@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageHeader from "@/components/PageHeader.astro";
+import BackLink from "@/components/BackLink.astro";
 import { getAllPages, getPageSlugPath } from "@/utils/content";
 
 export async function getStaticPaths() {
@@ -19,6 +20,8 @@ const { Content } = await render(page);
 
 <BaseLayout title={page.data.title}>
   <div class="page-width">
+    <BackLink href="/" label="Home" />
+
     <PageHeader title={page.data.title} lede={page.data.description} />
 
     <article data-pagefind-body class="markdown-content py-6">

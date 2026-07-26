@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ContentHeader from "@/components/ContentHeader.astro";
+import BackLink from "@/components/BackLink.astro";
 import GalleryLightbox from "@/components/GalleryLightbox.astro";
 import StructuredData from "@/components/StructuredData.astro";
 import RelatedContent from "@/components/RelatedContent.astro";
@@ -46,6 +47,8 @@ const schema = {
 <BaseLayout title={title} description={description} type="article">
   <StructuredData schema={schema} slot="head" />
   <div class="page-width">
+    <BackLink href="/notes" label="Notes" />
+
     <ContentHeader title={title}>
       {category && (
         <Fragment slot="eyebrow">
@@ -70,6 +73,7 @@ const schema = {
     <article class="py-6">
       <aside data-pagefind-body>
         <meta data-pagefind-meta="title[content]" content={title} />
+        <meta data-pagefind-meta="type[content]" content="Note" />
         <meta data-pagefind-sort="date[content]" content={dtLabel} />
         <meta data-pagefind-filter="collection[content]" content={entry.collection} />
         <meta data-pagefind-filter="category[content]" content={category} />

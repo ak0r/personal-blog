@@ -27,20 +27,24 @@ const Heading = level;
         {title}
       </Heading>
 
-      {href ? (
-        <a href={href}
-          class="nav-link inline-flex items-center gap-1 font-mono text-sm text-muted-foreground"
-        >
-          {action}
-          <span aria-hidden="true">›</span>
-        </a>
-      ) : meta ? (
+      {meta && (
         <span class="font-mono text-sm text-muted-foreground">
           {meta}
         </span>
-      ) : null}
+      )}
     </header>
   )}
 
   <slot />
+
+  {href && (
+    <p class="mt-4">
+      <a href={href}
+        class="nav-link inline-flex items-center gap-1 font-mono text-sm text-muted-foreground"
+      >
+        {action}
+        <span aria-hidden="true">›</span>
+      </a>
+    </p>
+  )}
 </section>

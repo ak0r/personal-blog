@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageHeader from "@/components/PageHeader.astro";
+import BackLink from "@/components/BackLink.astro";
 import Section from "@/components/Section.astro";
 import PostFeed from "@/components/Feed.astro";
 import NoteFeed from "@/components/NoteFeed.astro";
@@ -51,6 +52,8 @@ const notes = filteredEntries.filter((entry) => entry.collection === "notes");
   description={`${filteredEntries.length} entries`}
 >
   <div class="page-width">
+    <BackLink href={`/browse/${dimension.slug}/`} label={dimension.title} />
+
     <PageHeader
       title={browseValue.value}
       lede={`Browse by ${dimension.title}`}
@@ -58,13 +61,13 @@ const notes = filteredEntries.filter((entry) => entry.collection === "notes");
 
     {posts.length > 0 && (
       <Section title="Posts">
-        <PostFeed entries={posts} />
+        <PostFeed entries={posts} compact/>
       </Section>
     )}
 
     {notes.length > 0 && (
       <Section title="Notes">
-        <NoteFeed entries={notes} />
+        <NoteFeed entries={notes} compact />
       </Section>
     )}
   </div>
