@@ -1,14 +1,14 @@
 name: Sync Content
 
-# vault-sync: dispatched by the content repo on push.
-# template-sync: dispatched by the template repo on push — the template
-# repo's own CI must POST a repository_dispatch with this type; see
-# ARCHITECTURE.md for the workflow snippet to add there.
+# vault-sync: dispatched by the content repo on a push whose commit message
+# starts with [sync]. Moves the content submodule to the latest content
+# commit; Cloudflare Pages then rebuilds from this repo's main branch.
+# Tiny itself is pinned in TINY_VERSION and fetched by scripts/build.sh.
 on:
   repository_dispatch:
     types:
       - vault-sync
-      - template-sync
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -21,33 +21,22 @@ jobs:
       - name: Checkout Personal-Blog
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           submodules: true
 
-      # content/ is a git submodule (see .gitmodules) — this bumps it to
-      # the latest commit on its tracked branch. Only the pointer (a
-      # single commit SHA) lands in personal-blog's history, not a full
-      # copy of the content tree.
       - name: Update content submodule
         run: git submodule update --remote content
-
-      - name: Sync template
-        run: bash scripts/sync-template-ci.sh
-        env:
-          TEMPLATE_REPO: https://github.com/ak0r/astrordinary.git
-          TEMPLATE_BRANCH: main
 
       - name: Commit changes
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
 
-          git add template content
+          git add content
 
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
 
-          git commit -m "Sync template and content"
+          git commit -m "Sync content"
           git push

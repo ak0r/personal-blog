@@ -1,82 +1,52 @@
 # personal-blog
 
-Orchestration and deployment for a personal website built from two
-independent repositories: a template (Astro app) and content (Markdown +
-media). This repo owns neither — it syncs both into place, builds, and
-deploys. See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full design and
-the reasoning behind it.
+Builds and deploys [amitkul.in](https://amitkul.in) from two sources:
+
+- **[Tiny](https://github.com/thelocalhoststudio/tiny)**, the Astro theme, at the release tag in [`TINY_VERSION`](./TINY_VERSION)
+- **[personal-blog-content](https://github.com/ak0r/personal-blog-content)**, the Obsidian vault, as the `content/` submodule
+
+This repo holds no site code and no content. See [ARCHITECTURE.md](./ARCHITECTURE.md) for how the pieces fit.
 
 ## Prerequisites
 
 - Node.js >= 22.12.0
-- pnpm
-- `rsync` (used by the local sync scripts)
+- pnpm 9
+- git, and `rsync` only for `TINY_SRC` (below)
 
-## Install
-
-```sh
-pnpm install
-```
-
-## Local development
+## Local preview
 
 ```sh
 pnpm dev
 ```
 
-This runs `pnpm sync` (template + content sync) and then starts the Astro
-dev server from `template/`.
+This fetches the pinned Tiny release into `template/` and runs it against your vault directly, so unpublished edits show up as you save. The vault defaults to `/mnt/d/my-data/notes/personal-blog-content` (WSL); point elsewhere with `BLOG_VAULT=/path/to/vault pnpm dev`.
 
-By default, local sync pulls from sibling checkouts on disk:
-
-| Env var | Default | Purpose |
-|---|---|---|
-| `TEMPLATE_SRC` | `$HOME/devhome/astrordinary` | local template checkout to sync from |
-| `BLOG_VAULT` | `/mnt/d/my-data/notes/personal-blog-content` | local content vault to sync from |
-
-Point these at your own checkouts if they live elsewhere:
+To try unreleased Tiny work, copy a local checkout in place of the tag:
 
 ```sh
-TEMPLATE_SRC=/path/to/astrordinary BLOG_VAULT=/path/to/vault pnpm dev
+TINY_SRC=~/devhome/tiny pnpm dev
 ```
 
-Other scripts:
+## Production build
 
 ```sh
-pnpm sync-template   # sync template only
-pnpm sync-content    # sync content only
-pnpm sync-dry         # dry run both (no files changed)
-pnpm build            # sync + build the Astro site
-pnpm preview           # preview the production build
+git submodule update --init content
+pnpm build          # output: template/dist
 ```
 
-## Important: `template/` and `content/` aren't the source
+`template/` is generated and gitignored; never edit it.
 
-`template/` is a plain sync target, overwritten on every sync — **never
-hand-edit files inside it**, edits are silently discarded. `content/` is a
-git submodule pointing at `personal-blog-content`; local sync overlays your
-Obsidian vault on top of it for previewing unpublished changes, which is
-fine and expected to leave it locally dirty — just never commit content
-changes from this repo. Content edits belong in the content repo (or the
-vault, then push); this repo only ever tracks which content commit it's
-pinned to.
+## Cloudflare Pages
 
-## Production deploy
+| Setting | Value |
+|---|---|
+| Build command | `pnpm build` |
+| Output directory | `template/dist` |
+| `NODE_VERSION` | `22.12.0` |
+| `SITE_URL` | `https://amitkul.in` |
 
-Content or template repo pushes dispatch a `repository_dispatch` event to
-this repo's [fetch-content.yml](.github/workflows/fetch-content.yml)
-workflow, which syncs both, commits the result, and pushes — Cloudflare
-then builds from this repo's `main` branch. See
-[ARCHITECTURE.md](./ARCHITECTURE.md) for the full flow.
+## Publishing
 
-## Maintenance
-
-- **Bumping the template**: point `TEMPLATE_SRC` at the updated template
-  checkout, run `pnpm sync-template`, verify the build, commit.
-- **Bumping content manually**: `git submodule update --remote content && git add content && git commit` —
-  normally handled automatically by the deploy workflow on a `vault-sync` dispatch.
-- **Yearly template replacement**: see the "Replacing the template" runbook
-  in [ARCHITECTURE.md](./ARCHITECTURE.md).
-- **Content contract**: schema and content conventions are documented in
-  the template repo's `CONTENT_CONTRACT.md` and mirrored in the content
-  repo — read that before changing frontmatter shape.
+- **Content**: push the vault with a commit message that starts with `[sync]`. The content repo dispatches `vault-sync` to this repo, [fetch-content.yml](.github/workflows/fetch-content.yml) moves the submodule to that commit, and Cloudflare rebuilds. Pushes without `[sync]` are stored but not published.
+- **Tiny**: change the tag in `TINY_VERSION`, check the branch preview, merge.
+- **By hand**: `git submodule update --remote content && git add content && git commit`, or run the workflow from the Actions tab.

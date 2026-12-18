@@ -1,17 +1,16 @@
 {
-  "name": "astro-base",
+  "name": "personal-blog",
   "type": "module",
-  "version": "0.6.0",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@9.10.0",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "sync-template": "bash scripts/sync-template-local.sh",
-    "sync-content": "bash scripts/sync-content-local.sh",
-    "sync": "pnpm sync-template && pnpm sync-content",
-    "sync-dry": "pnpm sync-template --dry-run && pnpm sync-content --dry-run",
-    "dev": "pnpm sync && cd template && pnpm dev --host",
-    "build": "cd template && pnpm install && pnpm build",
+    "fetch-tiny": "bash scripts/fetch-tiny.sh",
+    "dev": "bash scripts/dev.sh",
+    "build": "bash scripts/build.sh",
     "preview": "cd template && pnpm preview"
   }
 }
