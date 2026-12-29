@@ -1,0 +1,77 @@
+name: Update Tiny
+
+# Once a day: if Tiny has a newer release than TINY_VERSION, build the site with
+# it. If the build passes, commit the new version to main, and Cloudflare Pages
+# publishes it. If it fails, main and the live site stay as they are.
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: update-tiny
+
+jobs:
+  # Runs the theme's code, so this job gets no write access.
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          submodules: true
+          persist-credentials: false
+
+      - name: Look for a newer release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/check-tiny.sh
+
+      - uses: pnpm/action-setup@v4
+        if: steps.check.outputs.tag
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.tag
+        with:
+          node-version: 22.12.0
+
+      - name: Build the site with it
+        if: steps.check.outputs.tag
+        env:
+          TINY_REF: ${{ steps.check.outputs.tag }}
+        run: |
+          pnpm build
+          test -s template/dist/index.html
+          test -n "$(find template/dist/posts -mindepth 2 -name index.html -print -quit)"
+
+  publish:
+    needs: build
+    if: needs.build.outputs.tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Commit the new version
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          echo "$TAG" > TINY_VERSION
+          git add TINY_VERSION
+          if git diff --cached --quiet; then
+            echo "Already on $TAG"
+            exit 0
+          fi
+          git commit -m "Use Tiny $TAG"
+          git pull --rebase
+          git push
