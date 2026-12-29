@@ -8,7 +8,7 @@
 
 ## What lives where
 
-- **Tiny is pinned, not copied.** `TINY_VERSION` names a release tag. `scripts/fetch-tiny.sh` shallow-clones that tag into `template/` at build time; nothing from Tiny is committed here. A Tiny release reaches the site only when the tag in `TINY_VERSION` changes.
+- **Tiny is pinned, not copied.** `TINY_VERSION` names a release tag. `scripts/fetch-tiny.sh` shallow-clones that tag into `template/` at build time; nothing from Tiny is committed here. A Tiny release reaches the site only when the tag in `TINY_VERSION` changes, which `update-tiny.yml` does daily once the site builds with the new release.
 - **Content is a submodule.** `content/` points at a commit of personal-blog-content. This repo records which commit is live, never the files.
 - **No symlinks.** Tiny reads content from wherever `CONTENT_DIR` points: the submodule in production (`scripts/build.sh`), the vault itself locally (`scripts/dev.sh`).
 - **Site settings belong to content.** `site/config.md` (Tiny's config) and `site/custom.css` (styles added after Tiny's, in no cascade layer, so they win) travel with the vault.
@@ -37,6 +37,10 @@ Previews work the same way on a separate branch. A push to the content repo's `p
 Cloudflare settings live in its dashboard (see README), not in this repo.
 
 ## Runbook: updating Tiny
+
+`update-tiny.yml` does this daily without a review. To hold the site on a version, disable that workflow in the Actions tab.
+
+By hand, for example to go back a version (disable the workflow first, or it updates again the next day):
 
 1. Change the tag in `TINY_VERSION` on a branch.
 2. Read Tiny's CHANGELOG for that release; adjust content only if it asks.
