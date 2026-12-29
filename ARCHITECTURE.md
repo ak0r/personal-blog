@@ -32,6 +32,8 @@ vault push with [sync] ──▶ repository_dispatch (vault-sync)
             → fetch Tiny @ TINY_VERSION → CONTENT_DIR=content → template/dist
 ```
 
+Previews work the same way on a separate branch. A push to the content repo's `preview` branch dispatches `vault-preview`, and `preview-content.yml` force-pushes this repo's `preview` branch: main plus that content commit. Cloudflare builds it at `preview.amitkul.pages.dev`. Don't commit to `preview` here; every run replaces it.
+
 Cloudflare settings live in its dashboard (see README), not in this repo.
 
 ## Runbook: updating Tiny

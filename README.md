@@ -48,5 +48,6 @@ pnpm build          # output: template/dist
 ## Publishing
 
 - **Content**: push the vault with a commit message that starts with `[sync]`. The content repo dispatches `vault-sync` to this repo, [fetch-content.yml](.github/workflows/fetch-content.yml) moves the submodule to that commit, and Cloudflare rebuilds. Pushes without `[sync]` are stored but not published.
+- **Preview**: save on the content repo's `preview` branch, for example in Pages CMS. [preview-content.yml](.github/workflows/preview-content.yml) puts that content on this repo's `preview` branch, and Cloudflare builds a branch preview. The Publish button in Pages CMS merges it and publishes.
 - **Tiny**: change the tag in `TINY_VERSION`, check the branch preview, merge.
 - **By hand**: `git submodule update --remote content && git add content && git commit`, or run the workflow from the Actions tab.

@@ -1,0 +1,41 @@
+name: Preview Content
+
+# vault-preview: dispatched by the content repo on a push to its preview branch.
+# Rebuilds this repo's preview branch as main plus that content commit.
+# Cloudflare Pages then builds the branch preview. main is not touched.
+on:
+  repository_dispatch:
+    types:
+      - vault-preview
+
+permissions:
+  contents: write
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Personal-Blog
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          submodules: true
+
+      - name: Point the preview branch at the content commit
+        env:
+          SHA: ${{ github.event.client_payload.sha }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+
+          git -C content fetch --depth 1 origin "$SHA"
+          git -C content checkout --detach FETCH_HEAD
+
+          git add content
+          git commit --allow-empty -m "Preview content ${SHA:0:7}"
+          git push --force origin HEAD:refs/heads/preview
